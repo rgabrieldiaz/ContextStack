@@ -460,6 +460,20 @@ body {
   border-color: var(--accent-primary);
 }
 
+.doc-card[draggable="true"] {
+  cursor: grab;
+}
+
+.doc-card.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.doc-card.drag-over {
+  border-color: var(--accent-primary);
+  box-shadow: 0 -2px 0 var(--accent-primary);
+}
+
 .doc-card-header {
   display: flex;
   align-items: flex-start;

@@ -800,6 +800,42 @@ document.addEventListener('DOMContentLoaded', async () => {
       card.appendChild(statsRow);
       card.appendChild(actionsRow);
 
+      // Drag & Drop para reordenar el Stack
+      card.draggable = true;
+      card.dataset.docId = doc.id;
+      card.addEventListener('dragstart', (e) => {
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', doc.id);
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        stackCardsContainer.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        const draggedId = e.dataTransfer.getData('text/plain');
+        if (!draggedId || draggedId === doc.id) return;
+
+        const fromIdx = documentsStack.findIndex(d => d.id === draggedId);
+        const toIdx = documentsStack.findIndex(d => d.id === doc.id);
+        if (fromIdx === -1 || toIdx === -1) return;
+
+        const [moved] = documentsStack.splice(fromIdx, 1);
+        documentsStack.splice(toIdx, 0, moved);
+        await chrome.storage.local.set({ documentsStack });
+        renderStackCards(stackSearchInput.value);
+      });
+
       stackCardsContainer.appendChild(card);
     });
   }
@@ -1214,6 +1250,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function setupEventListeners() {
     btnAddCurrentTab.addEventListener('click', addCurrentTabToJina);
+
+    // Vaciar Stack inline
+    const btnClearStackInline = document.getElementById('btn-clear-stack-inline');
+    if (btnClearStackInline) {
+      btnClearStackInline.addEventListener('click', async () => {
+        if (documentsStack.length === 0) return;
+        documentsStack = [];
+        await chrome.storage.local.set({ documentsStack });
+        renderStackCards();
+        updateStackCounters();
+        showToast('Stack vaciado', '🗑️');
+      });
+    }
 
     // Asegurar que el selector desde Jina use modo 'jina'
     btnOpenTabSelector.addEventListener('click', () => {
