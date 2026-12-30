@@ -68,11 +68,15 @@
       <!-- TAB 1: STACK (Captura profunda + exportación) -->
       <!-- ============================================ -->
       <section id="view-stack" class="view-panel active">
-        <div class="stack-actions-primary" style="grid-template-columns: 1fr;">
-          <button id="btn-extract-deep" class="btn btn-primary btn-full" title="Extrae el DOM completo a Markdown y lo suma al Stack">
+        <div class="stack-actions-primary">
+          <button id="btn-extract-deep" class="btn btn-primary" title="Extrae el DOM completo a Markdown y lo suma al Stack">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
             <span class="extract-main-text">Capturar Pestaña Actual</span>
             <div id="extract-spinner" class="spinner hidden"></div>
+          </button>
+          <button id="btn-stack-batch-tabs" class="btn btn-secondary" title="Seleccionar varias pestañas y extraerlas directo al Stack">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Lote</span>
           </button>
         </div>
 

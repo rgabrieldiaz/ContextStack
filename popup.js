@@ -86,6 +86,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tabListScroll = document.getElementById('tab-list-scroll');
   const btnCancelTabSelection = document.getElementById('btn-cancel-tab-selection');
   const btnConfirmAddTabs = document.getElementById('btn-confirm-add-tabs');
+  const btnStackBatchTabs = document.getElementById('btn-stack-batch-tabs');
+  let tabSelectorMode = 'jina';
 
   // Modal Doc Viewer / Editor
   const modalDocViewer = document.getElementById('modal-doc-viewer');
@@ -493,6 +495,80 @@ document.addEventListener('DOMContentLoaded', async () => {
     const checkedItems = tabListScroll.querySelectorAll('.tab-item.selected');
     if (checkedItems.length === 0) {
       showToast('Selecciona al menos una pestaña', '⚠️');
+      return;
+    }
+
+    if (tabSelectorMode === 'stack') {
+      modalTabSelector.classList.add('hidden');
+      const selectedTabs = [];
+      checkedItems.forEach(item => {
+        const tabId = parseInt(item.dataset.tabId, 10);
+        const tab = allOpenTabs.find(t => t.id === tabId);
+        if (tab && tab.url && (tab.url.startsWith('http://') || tab.url.startsWith('https://'))) {
+          selectedTabs.push(tab);
+        }
+      });
+
+      if (selectedTabs.length === 0) {
+        showToast('No hay pestañas web válidas seleccionadas', '⚠️');
+        return;
+      }
+
+      btnExtractDeep.disabled = true;
+      if (btnStackBatchTabs) btnStackBatchTabs.disabled = true;
+      extractSpinner.classList.remove('hidden');
+
+      let okCount = 0;
+      let skipCount = 0;
+      const newDocs = [];
+
+      for (let i = 0; i < selectedTabs.length; i++) {
+        const tab = selectedTabs[i];
+        showToast(`Extrayendo ${i + 1}/${selectedTabs.length}...`, '⚡');
+        try {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['extractor.js']
+          });
+
+          const response = await chrome.tabs.sendMessage(tab.id, {
+            action: 'EXTRACT_DOCUMENT',
+            options: {
+              includeFrontmatter: settings.includeFrontmatter !== false,
+              stripInternalLinks: settings.stripInternalLinks === true,
+              preserveImages: settings.preserveImages !== false,
+              autoExpand: true,
+              microScroll: false
+            }
+          });
+
+          if (response && response.success && response.document) {
+            newDocs.push(response.document);
+            okCount++;
+          } else {
+            skipCount++;
+          }
+        } catch (err) {
+          console.warn('No se pudo extraer pestaña en lote:', tab.url, err);
+          skipCount++;
+        }
+      }
+
+      if (newDocs.length > 0) {
+        documentsStack = [...newDocs, ...documentsStack];
+        await chrome.storage.local.set({ documentsStack });
+        renderStackCards();
+        updateStackCounters();
+      }
+
+      btnExtractDeep.disabled = false;
+      if (btnStackBatchTabs) btnStackBatchTabs.disabled = false;
+      extractSpinner.classList.add('hidden');
+      tabSelectorMode = 'jina';
+
+      switchTab('view-stack');
+      const skipMsg = skipCount > 0 ? ` · ${skipCount} omitida(s)` : '';
+      showToast(`¡${okCount}/${selectedTabs.length} capturada(s) al Stack!${skipMsg}`, okCount > 0 ? '✓' : '⚠️');
       return;
     }
 
@@ -1138,6 +1214,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function setupEventListeners() {
     btnAddCurrentTab.addEventListener('click', addCurrentTabToJina);
+
+    // Asegurar que el selector desde Jina use modo 'jina'
+    btnOpenTabSelector.addEventListener('click', () => {
+      tabSelectorMode = 'jina';
+      btnConfirmAddTabs.textContent = 'Agregar a Jina';
+    }, true);
+
+    // Botón Lote en Stack: reutiliza el mismo modal selector en modo 'stack'
+    if (btnStackBatchTabs) {
+      btnStackBatchTabs.addEventListener('click', () => {
+        tabSelectorMode = 'stack';
+        btnConfirmAddTabs.textContent = 'Extraer al Stack';
+        btnOpenTabSelector.click();
+        tabSelectorMode = 'stack';
+        btnConfirmAddTabs.textContent = 'Extraer al Stack';
+      });
+    }
 
     // Sincronizar selector <select> de formato Jina con los radios internos
     const jinaFormatSelect = document.getElementById('jina-format-select');
