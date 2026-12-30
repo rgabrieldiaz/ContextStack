@@ -616,6 +616,7 @@
       let togglesExpanded = 0;
       if (opts.autoExpand) {
         togglesExpanded = this.expandAllToggles();
+        togglesExpanded += await this.expandSeeMoreButtons();
       }
 
       if (opts.microScroll) {
