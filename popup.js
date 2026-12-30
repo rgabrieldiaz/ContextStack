@@ -295,11 +295,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function formatJinaUrl(url, title, format) {
-    // Normalizar URL con prefijo Jina
+    // Normalizar URL con o sin prefijo Jina
+    const rawUrl = url.replace(/^https:\/\/r\.jina\.ai\//, '');
     const cleanUrl = url.startsWith('https://r.jina.ai/') ? url : `https://r.jina.ai/${url}`;
     const cleanTitle = (title || 'Documento').replace(/[\[\]]/g, '');
 
     switch (format) {
+      case 'raw':
+        return rawUrl;
       case 'markdown':
         return `[${cleanTitle}](${cleanUrl})`;
       case 'prompt':
