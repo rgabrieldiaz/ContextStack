@@ -1,289 +1,226 @@
-// Context Stack - Background Service Worker (Manifest V3)
-
 /**
- * Convierte una URL estándar a la versión procesada por Jina AI.
- * Filtra esquemas no soportados (chrome://, about:, file://, etc.)
+ * Context Stack - background.js
+ * Service Worker para Manifest V3:
+ * - Menús contextuales de captura de selección
+ * - Atajos de teclado (Commands)
+ * - Sincronización del badge numérico en el icono
+ * - Inyección y comunicación segura con pestañas
  */
-function toJinaUrl(url, jinaOptions = {}) {
-  if (!url || typeof url !== 'string') return null;
-  if (!url.startsWith('http://') && !url.startsWith('https://')) return null;
-  if (url.startsWith('https://r.jina.ai/')) return url;
-  
-  let prefix = 'https://r.jina.ai/';
-  const params = [];
-  if (jinaOptions.noImages) params.push('no-image=true');
-  if (jinaOptions.withLinksSummary) params.push('with-links-summary=true');
 
-  if (params.length > 0) {
-    prefix = `https://r.jina.ai/?${params.join('&')}/`;
+// Inicialización de Menús Contextuales al instalar o actualizar
+chrome.runtime.onInstalled.addListener(async () => {
+  await setupContextMenus();
+  await updateBadge();
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  await updateBadge();
+});
+
+// Mantener el badge sincronizado automáticamente con los cambios en storage
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'local' && changes.documentsStack) {
+    const stack = changes.documentsStack.newValue || [];
+    setBadgeCount(stack.length);
   }
-
-  return `${prefix}${url}`;
-}
+});
 
 /**
- * Genera el texto formateado según la opción seleccionada.
+ * Configura los elementos del menú contextual
  */
-function formatItems(items, format) {
-  if (!items || items.length === 0) return '';
-
-  const formatItem = (item) => {
-    const title = (item.title || item.originalUrl || 'Sin Título').replace(/[\[\]]/g, '');
-    switch (format) {
-      case 'urls':
-        return item.jinaUrl;
-      case 'markdown':
-      case 'llm_prompt':
-      default:
-        return `[${title}](${item.jinaUrl})`;
-    }
-  };
-
-  const lines = items.map(formatItem).join('\n');
-
-  if (format === 'llm_prompt') {
-    return `Analiza la siguiente documentación estructurada en Markdown:\n\n${lines}`;
-  }
-
-  return lines;
-}
-
-/**
- * Actualiza el badge de la extensión en la barra de herramientas de Chrome.
- */
-async function updateBadge(count) {
+async function setupContextMenus() {
   try {
-    const text = count > 0 ? count.toString() : '';
-    await chrome.action.setBadgeText({ text });
-    await chrome.action.setBadgeBackgroundColor({ color: '#6366F1' });
-    await chrome.action.setBadgeTextColor({ color: '#FFFFFF' });
-  } catch (e) {
-    console.error('Error actualizando badge:', e);
+    await chrome.contextMenus.removeAll();
+    chrome.contextMenus.create({
+      id: 'md_collector_extract_selection',
+      title: 'Context Stack: Extraer selección a Markdown',
+      contexts: ['selection']
+    });
+  } catch (err) {
+    console.error('Error al registrar menú contextual:', err);
   }
 }
 
 /**
- * Inyecta una notificación toast sutil en la pestaña activa al usar atajos o menú contextual
+ * Actualiza el contador numérico del badge del icono
  */
-async function showToastNotification(tabId, message) {
-  if (!tabId) return;
+async function updateBadge() {
+  try {
+    const { documentsStack = [] } = await chrome.storage.local.get('documentsStack');
+    await setBadgeCount(documentsStack.length);
+  } catch (err) {
+    console.error('Error al leer storage para badge:', err);
+  }
+}
+
+/**
+ * Asigna el texto y color del badge
+ * @param {number} count
+ */
+async function setBadgeCount(count) {
+  const text = count > 0 ? String(count) : '';
+  await chrome.action.setBadgeText({ text });
+  await chrome.action.setBadgeBackgroundColor({ color: '#38bdf8' }); // Cian moderno
+  await chrome.action.setBadgeTextColor({ color: '#0f172a' }); // Texto oscuro legible
+}
+
+/**
+ * Muestra una notificación visual tipo Toast inyectada en la pestaña activa
+ * @param {number} tabId
+ * @param {string} message
+ * @param {string} type - 'success' | 'info' | 'error'
+ */
+async function showTabToast(tabId, message, type = 'success') {
   try {
     await chrome.scripting.executeScript({
-      target: { tabId: tabId },
-      func: (msg) => {
-        const toastId = 'context-stack-toast-notification';
-        const oldToast = document.getElementById(toastId);
-        if (oldToast) oldToast.remove();
+      target: { tabId },
+      func: (msg, toastType) => {
+        const existing = document.getElementById('md-collector-toast');
+        if (existing) existing.remove();
 
         const toast = document.createElement('div');
-        toast.id = toastId;
-        toast.innerHTML = `⚡ <b>Context Stack:</b> ${msg}`;
-        toast.style.position = 'fixed';
-        toast.style.top = '16px';
-        toast.style.right = '16px';
-        toast.style.zIndex = '999999999';
-        toast.style.backgroundColor = '#0F172A';
-        toast.style.color = '#F8FAFC';
-        toast.style.border = '1px solid #6366F1';
-        toast.style.borderRadius = '8px';
-        toast.style.padding = '10px 16px';
-        toast.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        toast.style.fontSize = '13px';
-        toast.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.5)';
-        toast.style.pointerEvents = 'none';
-        toast.style.transition = 'all 0.3s ease';
+        toast.id = 'md-collector-toast';
+        toast.style.cssText = `
+          position: fixed;
+          bottom: 24px;
+          right: 24px;
+          background: #1e1e1e;
+          color: #f8fafc;
+          border: 1px solid ${toastType === 'success' ? '#22c55e' : toastType === 'error' ? '#ef4444' : '#38bdf8'};
+          border-left: 5px solid ${toastType === 'success' ? '#22c55e' : toastType === 'error' ? '#ef4444' : '#38bdf8'};
+          padding: 12px 18px;
+          border-radius: 8px;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+          z-index: 2147483647;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          animation: mdCollectorFadeIn 0.25s ease-out;
+          transition: opacity 0.3s ease, transform 0.3s ease;
+        `;
 
+        const icon = toastType === 'success' ? '✅' : toastType === 'error' ? '❌' : 'ℹ️';
+        toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
+
+        const styleEl = document.createElement('style');
+        styleEl.textContent = `
+          @keyframes mdCollectorFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `;
+        document.head.appendChild(styleEl);
         document.body.appendChild(toast);
 
         setTimeout(() => {
           toast.style.opacity = '0';
-          toast.style.transform = 'translateY(-10px)';
-          setTimeout(() => toast.remove(), 300);
-        }, 2200);
+          toast.style.transform = 'translateY(12px)';
+          setTimeout(() => {
+            toast.remove();
+            styleEl.remove();
+          }, 300);
+        }, 3000);
       },
-      args: [message]
+      args: [message, type]
     });
-  } catch (e) {
-    // Ignorar si la página es restringida como chrome://
-  }
-}
-
-/**
- * Agrega una o varias pestañas al almacenamiento local.
- */
-async function addTabs(tabs) {
-  const data = await chrome.storage.local.get(['items', 'selectedFormat', 'notepadContent', 'jinaOptions', 'deduplicate']);
-  let items = data.items || [];
-  const selectedFormat = data.selectedFormat || 'markdown';
-  const jinaOptions = data.jinaOptions || {};
-  const deduplicate = data.deduplicate !== false;
-  
-  const newItems = [];
-  const tabsToAdd = Array.isArray(tabs) ? tabs : [tabs];
-
-  for (const tab of tabsToAdd) {
-    if (!tab || !tab.url) continue;
-    const jinaUrl = toJinaUrl(tab.url, jinaOptions);
-    if (!jinaUrl) continue;
-
-    if (deduplicate && items.some(item => item.originalUrl === tab.url)) {
-      continue;
-    }
-
-    newItems.push({
-      id: Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
-      title: tab.title || 'Página Web',
-      originalUrl: tab.url,
-      jinaUrl: jinaUrl,
-      addedAt: Date.now()
-    });
-  }
-
-  if (newItems.length === 0) return items;
-
-  items = [...items, ...newItems];
-  const newFormattedContent = formatItems(items, selectedFormat);
-
-  await chrome.storage.local.set({
-    items: items,
-    notepadContent: newFormattedContent
-  });
-
-  await updateBadge(items.length);
-  return items;
-}
-
-/**
- * Agrega texto seleccionado como nota al bloc de notas.
- */
-async function addSelectionAsNote(text, tab) {
-  if (!text || !text.trim()) return;
-  const data = await chrome.storage.local.get(['notepadContent']);
-  let currentContent = data.notepadContent || '';
-
-  const header = tab ? `\n> 📝 **Nota de [${tab.title || 'Página'}](${tab.url}):**\n` : '\n> 📝 **Nota:**\n';
-  const snippet = text.split('\n').map(line => `> ${line}`).join('\n');
-  const noteBlock = `${header}${snippet}\n`;
-
-  currentContent = currentContent ? `${currentContent}\n${noteBlock}` : noteBlock;
-  await chrome.storage.local.set({ notepadContent: currentContent });
-}
-
-// 1. Configuración de Menú Contextual (Click Derecho)
-function setupContextMenus() {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: 'add-page-to-stack',
-      title: '➕ Agregar esta página a Context Stack',
-      contexts: ['page']
-    });
-    chrome.contextMenus.create({
-      id: 'add-link-to-stack',
-      title: '➕ Agregar este enlace a Context Stack',
-      contexts: ['link']
-    });
-    chrome.contextMenus.create({
-      id: 'add-selection-to-stack',
-      title: '➕ Agregar texto seleccionado a Context Stack',
-      contexts: ['selection']
-    });
-  });
-}
-
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  try {
-    if (info.menuItemId === 'add-page-to-stack' && tab) {
-      const items = await addTabs(tab);
-      await showToastNotification(tab.id, `Página guardada (${items.length} URLs)`);
-    } else if (info.menuItemId === 'add-link-to-stack' && info.linkUrl) {
-      const linkTab = {
-        url: info.linkUrl,
-        title: info.linkText || info.linkUrl
-      };
-      const items = await addTabs(linkTab);
-      if (tab) await showToastNotification(tab.id, `Enlace guardado (${items.length} URLs)`);
-    } else if (info.menuItemId === 'add-selection-to-stack' && info.selectionText) {
-      await addSelectionAsNote(info.selectionText, tab);
-      if (tab) await showToastNotification(tab.id, `Nota de texto guardada ✓`);
-    }
   } catch (err) {
-    console.error('Error en menú contextual:', err);
+    // Si la pestaña no permite scripting (ej. chrome:// o Web Store), ignorar silenciosamente
   }
-});
+}
 
-// 2. Atajo de Teclado (Command listener)
-chrome.commands.onCommand.addListener(async (command) => {
-  if (command === 'add-current-tab') {
+/**
+ * Asegura que extractor.js esté inyectado en la pestaña antes de comunicarse
+ * @param {number} tabId
+ */
+async function ensureExtractorInjected(tabId) {
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ['extractor.js']
+    });
+  } catch (err) {
+    console.warn('No se pudo inyectar extractor.js automáticamente:', err);
+  }
+}
+
+/**
+ * Manejo del clic en el menú contextual
+ */
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === 'md_collector_extract_selection' && tab && tab.id) {
     try {
-      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (activeTab) {
-        const items = await addTabs(activeTab);
-        await showToastNotification(activeTab.id, `Pestaña guardada (${items.length} URLs)`);
+      await ensureExtractorInjected(tab.id);
+
+      // Obtener preferencias de usuario
+      const { settings = {} } = await chrome.storage.local.get('settings');
+
+      const response = await chrome.tabs.sendMessage(tab.id, {
+        action: 'EXTRACT_SELECTION',
+        options: {
+          includeFrontmatter: settings.includeFrontmatter !== false,
+          stripInternalLinks: settings.stripInternalLinks === true
+        }
+      });
+
+      if (response && response.success && response.document) {
+        const { documentsStack = [] } = await chrome.storage.local.get('documentsStack');
+        const updatedStack = [response.document, ...documentsStack];
+        await chrome.storage.local.set({ documentsStack: updatedStack });
+
+        await showTabToast(tab.id, `¡Fragmento guardado en el Stack! (${response.document.stats.estimatedTokens} tokens)`, 'success');
+      } else {
+        await showTabToast(tab.id, 'No se pudo extraer la selección.', 'error');
       }
     } catch (err) {
-      console.error('Error al capturar pestaña con atajo:', err);
-    }
-  }
-});
-
-// 3. Escuchar mensajes del Popup
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  (async () => {
-    if (request.action === 'addCurrentTab') {
-      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (activeTab) {
-        const updatedItems = await addTabs(activeTab);
-        sendResponse({ success: true, count: updatedItems.length });
-      } else {
-        sendResponse({ success: false, error: 'No se encontró pestaña activa' });
+      console.error('Error al capturar selección:', err);
+      if (tab && tab.id) {
+        await showTabToast(tab.id, 'Error al capturar selección en esta página.', 'error');
       }
-    } else if (request.action === 'addAllTabs') {
-      const tabs = await chrome.tabs.query({ currentWindow: true });
-      const updatedItems = await addTabs(tabs);
-      sendResponse({ success: true, count: updatedItems.length });
-    } else if (request.action === 'clearAll') {
-      await chrome.storage.local.set({ items: [], notepadContent: '' });
-      await updateBadge(0);
-      sendResponse({ success: true });
-    } else if (request.action === 'removeItem') {
-      const data = await chrome.storage.local.get(['items', 'selectedFormat']);
-      let items = data.items || [];
-      items = items.filter(item => item.id !== request.id);
-      const selectedFormat = data.selectedFormat || 'markdown';
-      const newContent = formatItems(items, selectedFormat);
-      await chrome.storage.local.set({ items, notepadContent: newContent });
-      await updateBadge(items.length);
-      sendResponse({ success: true, count: items.length });
-    } else if (request.action === 'updateBadge') {
-      const data = await chrome.storage.local.get(['items']);
-      const count = (data.items || []).length;
-      await updateBadge(count);
-      sendResponse({ success: true, count });
     }
-  })();
-  return true; // Asíncrono
+  }
 });
 
-// 4. Inicialización y sincronización de estado al cargar el worker
-chrome.runtime.onInstalled.addListener(async () => {
-  setupContextMenus();
-  const data = await chrome.storage.local.get(['items', 'selectedFormat', 'deduplicate', 'jinaOptions']);
-  if (!data.selectedFormat) {
-    await chrome.storage.local.set({ selectedFormat: 'markdown' });
-  }
-  if (data.deduplicate === undefined) {
-    await chrome.storage.local.set({ deduplicate: true });
-  }
-  if (!data.jinaOptions) {
-    await chrome.storage.local.set({ jinaOptions: { noImages: false, withLinksSummary: false } });
-  }
-  const count = (data.items || []).length;
-  await updateBadge(count);
-});
+/**
+ * Manejo de Atajos de Teclado (Commands)
+ */
+chrome.commands.onCommand.addListener(async (command) => {
+  if (command === 'quick_extract') {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !tab.id || tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
+      return;
+    }
 
-chrome.runtime.onStartup.addListener(async () => {
-  setupContextMenus();
-  const data = await chrome.storage.local.get(['items']);
-  const count = (data.items || []).length;
-  await updateBadge(count);
+    try {
+      await ensureExtractorInjected(tab.id);
+      const { settings = {} } = await chrome.storage.local.get('settings');
+
+      const response = await chrome.tabs.sendMessage(tab.id, {
+        action: 'EXTRACT_DOCUMENT',
+        options: {
+          includeFrontmatter: settings.includeFrontmatter !== false,
+          stripInternalLinks: settings.stripInternalLinks === true,
+          preserveImages: settings.preserveImages !== false,
+          autoExpand: true,
+          microScroll: true
+        }
+      });
+
+      if (response && response.success && response.document) {
+        const { documentsStack = [] } = await chrome.storage.local.get('documentsStack');
+        const updatedStack = [response.document, ...documentsStack];
+        await chrome.storage.local.set({ documentsStack: updatedStack });
+
+        const toggleNotice = response.document.togglesExpanded > 0 ? ` (${response.document.togglesExpanded} toggles abiertos)` : '';
+        await showTabToast(tab.id, `¡Página extraída con éxito!${toggleNotice}`, 'success');
+      } else {
+        await showTabToast(tab.id, 'No se pudo extraer el contenido.', 'error');
+      }
+    } catch (err) {
+      console.error('Error en quick_extract:', err);
+      await showTabToast(tab.id, 'Error al ejecutar extracción rápida.', 'error');
+    }
+  }
 });
