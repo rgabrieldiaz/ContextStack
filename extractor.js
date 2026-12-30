@@ -146,8 +146,8 @@
      */
     async expandSeeMoreButtons() {
       const patterns = [
-        /^(ver\s+m[aá]s|leer\s+m[aá]s|mostrar\s+m[aá]s|cargar\s+m[aá]s|seguir\s+leyendo|ver\s+todo|desplegar|ampliar)(\s*\.{3}|…|\s*\+)*$/i,
-        /^(see\s+more|read\s+more|show\s+more|load\s+more|view\s+more|expand|continue\s+reading)(\s*\.{3}|…|\s*\+)*$/i
+        /^(ver\s+m[aá]s|leer\s+m[aá]s|mostrar\s+m[aá]s|cargar\s+m[aá]s|seguir\s+leyendo|ver\s+todo|desplegar|ampliar|leer\s+descripci[oó]n\s+completa|ver\s+descripci[oó]n\s+completa|mostrar\s+descripci[oó]n\s+completa|ver\s+descripci[oó]n)(\s*\.{3}|…|\s*\+)*$/i,
+        /^(see\s+more|read\s+more|show\s+more|load\s+more|view\s+more|expand|continue\s+reading|read\s+full\s+description)(\s*\.{3}|…|\s*\+)*$/i
       ];
 
       const candidates = document.querySelectorAll(

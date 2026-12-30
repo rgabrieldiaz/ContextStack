@@ -1140,8 +1140,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const finalOutput = chunks.join('\n\n---\n\n');
       domainTextWorkspace.value = finalOutput;
-      await chrome.storage.local.set({ domainTextWorkspace: finalOutput });
+      jinaWorkspace.value = finalOutput;
+      await chrome.storage.local.set({ domainTextWorkspace: finalOutput, jinaWorkspaceContent: finalOutput });
       updateDomainTextStats();
+      updateJinaStats();
 
       const expandedNote = totalExpanded > 0 ? ` · ${totalExpanded} bloque(s) expandido(s)` : '';
       domainMatchInfo.textContent = `✅ ${okCount}/${matchingTabs.length} pestaña(s) de "${domain}" extraída(s)${expandedNote}.`;
@@ -1168,8 +1170,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const res = await extractPlainTextFromTab(currentActiveTab);
       const output = `=== ${res.title} | ${res.url} ===\n\n${res.text}`;
       domainTextWorkspace.value = output;
-      await chrome.storage.local.set({ domainTextWorkspace: output });
+      jinaWorkspace.value = output;
+      await chrome.storage.local.set({ domainTextWorkspace: output, jinaWorkspaceContent: output });
       updateDomainTextStats();
+      updateJinaStats();
 
       const expandedNote = res.expandedCount > 0 ? ` · ${res.expandedCount} bloque(s) expandido(s)` : '';
       domainMatchInfo.textContent = `✅ Pestaña actual extraída${expandedNote}.`;
