@@ -534,6 +534,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // VÍA 2: EXTRACCIÓN PROFUNDA (STACK ENGINE)
   // ==========================================
   async function triggerDeepExtraction() {
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (activeTab) currentActiveTab = activeTab;
+
     if (!currentActiveTab || !currentActiveTab.id) {
       showToast('No hay pestaña activa para extraer', '❌');
       return;
