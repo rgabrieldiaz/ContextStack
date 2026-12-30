@@ -7,6 +7,11 @@
  * - Inyección y comunicación segura con pestañas
  */
 
+// Abrir como Side Panel fijo al hacer clic en el ícono de la extensión
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+}
+
 // Inicialización de Menús Contextuales al instalar o actualizar
 chrome.runtime.onInstalled.addListener(async () => {
   await setupContextMenus();
