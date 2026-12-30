@@ -273,16 +273,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     tabBtnJina.classList.toggle('active', isJina);
     tabBtnStack.classList.toggle('active', isStack);
-    tabBtnDomain.classList.toggle('active', isDomain);
+    if (tabBtnDomain) tabBtnDomain.classList.toggle('active', isDomain);
 
     viewJina.classList.toggle('active', isJina);
     viewStack.classList.toggle('active', isStack);
-    viewDomain.classList.toggle('active', isDomain);
+    if (viewDomain) viewDomain.classList.toggle('active', isDomain);
   }
 
   tabBtnJina.addEventListener('click', () => switchTab('view-jina'));
   tabBtnStack.addEventListener('click', () => switchTab('view-stack'));
-  tabBtnDomain.addEventListener('click', () => switchTab('view-domain'));
+  if (tabBtnDomain) tabBtnDomain.addEventListener('click', () => switchTab('view-domain'));
 
   // ==========================================
   // VÍA 1: LÓGICA DE JINA READER
