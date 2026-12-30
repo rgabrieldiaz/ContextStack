@@ -526,7 +526,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateJinaStats();
 
     modalTabSelector.classList.add('hidden');
-    showToast(`¡${urlsToAdd.length} pestañas agregadas a Jina!`, '📑');
+    switchTab('view-jina');
+    showToast(`¡${urlsToAdd.length} pestañas agregadas a Jina & Texto!`, '✓');
   });
 
   // ==========================================

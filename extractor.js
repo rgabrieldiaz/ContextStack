@@ -79,8 +79,8 @@
       return {
         status: 'green',
         icon: '🟢',
-        title: 'Apto para Jina Reader',
-        message: '✅ Página pública y estática. Puedes capturar con URL Jina o hacer Extracción Profunda directa.',
+        title: 'Sin bloqueos obvios',
+        message: 'No se detectaron logins ni bloques colapsados. Podés probar con Jina o usar Extracción Profunda.',
         recommendation: 'jina_or_deep',
         details: {
           collapsedCount: 0
