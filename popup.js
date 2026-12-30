@@ -1089,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   btnDownloadDomainMd.addEventListener('click', async () => {
-    const text = domainTextWorkspace.value.trim();
+    const text = (jinaWorkspace.value || domainTextWorkspace.value || '').trim();
     if (!text) {
       showToast('No hay texto para descargar', '⚠️');
       return;
@@ -1135,12 +1135,52 @@ document.addEventListener('DOMContentLoaded', async () => {
   function setupEventListeners() {
     btnAddCurrentTab.addEventListener('click', addCurrentTabToJina);
 
+    // Sincronizar selector <select> de formato Jina con los radios internos
+    const jinaFormatSelect = document.getElementById('jina-format-select');
+    if (jinaFormatSelect) {
+      jinaFormatSelect.addEventListener('change', () => {
+        const targetRadio = document.querySelector(`input[name="jina-format"][value="${jinaFormatSelect.value}"]`);
+        if (targetRadio) {
+          targetRadio.checked = true;
+          targetRadio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+
+    // Menú desplegable "Abrir en LLM" (ContextStack)
+    const btnOpenLlm = document.getElementById('btn-open-llm');
+    const llmMenu = document.getElementById('llm-menu');
+    if (btnOpenLlm && llmMenu) {
+      btnOpenLlm.addEventListener('click', (e) => {
+        e.stopPropagation();
+        llmMenu.classList.toggle('hidden');
+      });
+
+      llmMenu.querySelectorAll('.llm-menu-item').forEach(item => {
+        item.addEventListener('click', async () => {
+          const url = item.dataset.url;
+          const text = (jinaWorkspace.value || domainTextWorkspace.value || '').trim();
+          if (text) {
+            await navigator.clipboard.writeText(text);
+            showToast('¡Contexto copiado! Abriendo LLM...', '✓');
+          }
+          llmMenu.classList.add('hidden');
+          if (url) chrome.tabs.create({ url });
+        });
+      });
+
+      document.addEventListener('click', () => {
+        llmMenu.classList.add('hidden');
+      });
+    }
+
     // Cerrar modales con tecla Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         modalTabSelector.classList.add('hidden');
         modalDocViewer.classList.add('hidden');
         modalSettings.classList.add('hidden');
+        if (llmMenu) llmMenu.classList.add('hidden');
       }
     });
   }

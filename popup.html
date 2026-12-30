@@ -8,28 +8,29 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- CABECERA -->
+    <!-- HEADER (ContextStack Style) -->
     <header class="app-header">
       <div class="brand">
-        <div class="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 4H20V20H4V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M7 15V9L10 12L13 9V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M17 9V15M17 12H19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="brand-info">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="url(#lightning-grad)" stroke="#818CF8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="lightning-grad" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366F1"/>
+              <stop offset="1" stop-color="#A855F7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-title">
           <h1 class="app-title">Context Stack</h1>
-          <span class="version-tag">v2.0</span>
+          <span class="shortcut-hint" title="Atajo para abrir">Alt+J</span>
         </div>
       </div>
       <div class="header-actions">
-        <div id="header-stack-badge" class="stack-badge" title="Total acumulado en el Stack">
-          <span class="stack-badge-icon">📚</span>
-          <span id="header-stack-count">0</span>
+        <div id="header-stack-badge" class="stack-badge" title="Total de documentos en el Stack">
+          <span id="header-stack-count">0</span> docs
         </div>
-        <button id="btn-open-settings" class="btn-icon" title="Configuración y Preferencias">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="btn-open-settings" class="btn-icon" title="Ajustes y Opciones">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -37,214 +38,174 @@
       </div>
     </header>
 
-    <!-- SEMÁFORO DE AUDITORÍA INTELIGENTE -->
+    <!-- INDICADOR SUTIL DE AUDITORÍA (1 renglón) -->
     <div id="audit-banner" class="audit-banner status-loading">
-      <div class="audit-indicator">
-        <span id="audit-light" class="traffic-light pulse">⚪</span>
-      </div>
+      <span id="audit-light" class="audit-dot"></span>
       <div class="audit-content">
-        <div id="audit-title" class="audit-title">Analizando página actual...</div>
-        <div id="audit-message" class="audit-message">Comprobando compatibilidad y elementos colapsados...</div>
+        <span id="audit-title" class="audit-title">Analizando página...</span>
+        <span id="audit-message" class="audit-message">Comprobando compatibilidad</span>
       </div>
-      <div id="audit-action-container" class="audit-action">
-        <!-- Botón de acción rápida inyectado dinámicamente -->
-      </div>
+      <div id="audit-action-container" class="audit-action"></div>
     </div>
 
-    <!-- NAVEGACIÓN ENTRE VÍAS (TABS) -->
+    <!-- 2 PESTAÑAS LIMPIAS: STACK & JINA -->
     <nav class="mode-tabs">
-      <button id="tab-btn-jina" class="tab-btn active" data-tab="view-jina">
-        <span class="tab-icon">🔗</span>
-        <span class="tab-label">URLs Jina</span>
-      </button>
-      <button id="tab-btn-stack" class="tab-btn" data-tab="view-stack">
-        <span class="tab-icon">📚</span>
-        <span class="tab-label">Stack</span>
+      <button id="tab-btn-stack" class="tab-btn active" data-tab="view-stack">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>Stack</span>
         <span id="tab-stack-count" class="tab-count-pill">0</span>
       </button>
-      <button id="tab-btn-domain" class="tab-btn" data-tab="view-domain">
-        <span class="tab-icon">🌐</span>
-        <span class="tab-label">Texto</span>
+      <button id="tab-btn-jina" class="tab-btn" data-tab="view-jina">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        <span>Jina &amp; Texto</span>
       </button>
     </nav>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="main-content">
-      
+
       <!-- ============================================ -->
-      <!-- VÍA 1: CAPTURA LIGERA EN LOTE (JINA READER) -->
+      <!-- TAB 1: STACK (Captura profunda + exportación) -->
       <!-- ============================================ -->
-      <section id="view-jina" class="view-panel active">
-        <!-- Barra de Acciones de Jina -->
-        <div class="action-row">
-          <button id="btn-add-current-tab" class="btn btn-primary">
-            <span class="btn-icon-symbol">➕</span>
-            <span>Agregar Pestaña Actual</span>
+      <section id="view-stack" class="view-panel active">
+        <div class="stack-actions-primary">
+          <button id="btn-extract-deep" class="btn btn-primary" title="Extrae el DOM completo a Markdown y lo suma al Stack">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span class="extract-main-text">Capturar Pestaña Actual</span>
+            <div id="extract-spinner" class="spinner hidden"></div>
           </button>
-          <button id="btn-open-tab-selector" class="btn btn-secondary">
-            <span class="btn-icon-symbol">📑</span>
-            <span>Selector de Pestañas</span>
+          <button id="btn-open-tab-selector" class="btn btn-secondary" title="Seleccionar varias pestañas abiertas para Jina">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Pestañas</span>
           </button>
         </div>
 
-        <!-- Selector de Formato -->
-        <div class="format-selector-card">
-          <label class="control-label">Formato de Salida:</label>
-          <div class="format-options-grid">
-            <label class="radio-chip">
-              <input type="radio" name="jina-format" value="urls" checked>
-              <span class="chip-label">Solo URLs</span>
-            </label>
-            <label class="radio-chip">
-              <input type="radio" name="jina-format" value="markdown">
-              <span class="chip-label">Markdown Links</span>
-            </label>
-            <label class="radio-chip">
-              <input type="radio" name="jina-format" value="prompt">
-              <span class="chip-label">Prompt LLM Listo</span>
-            </label>
+        <!-- Buscador compacto -->
+        <div class="search-bar-wrapper">
+          <div class="search-input-group">
+            <svg class="search-icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="stack-search-input" class="search-input" placeholder="Buscar en tu stack...">
+            <button id="btn-clear-search" class="search-clear-btn hidden">✕</button>
+          </div>
+          <span id="stack-total-stats" class="stack-quick-stats">0 docs · 0 tok</span>
+        </div>
+
+        <!-- Lista de tarjetas -->
+        <div id="stack-cards-container" class="cards-container"></div>
+
+        <!-- Estado vacío -->
+        <div id="stack-empty-state" class="empty-state">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <div class="empty-title">Tu Stack está vacío</div>
+          <div class="empty-desc">Pulsá <strong>Capturar Pestaña Actual</strong> o seleccioná texto y hacé clic derecho en <em>Context Stack: Extraer selección</em>.</div>
+        </div>
+
+        <!-- Dock inferior unificado -->
+        <div id="export-dock" class="export-dock">
+          <div class="export-buttons-grid">
+            <button id="btn-export-unified-md" class="btn-dock" title="Descargar todo en un único archivo .md">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>.MD</span>
+            </button>
+            <button id="btn-export-zip" class="btn-dock" title="Descargar un .md individual por tarjeta en un .ZIP">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>
+              <span>.ZIP</span>
+            </button>
+            <button id="btn-export-notebooklm" class="btn-dock btn-dock-accent" title="Copiar todo con delimitadores para NotebookLM / LLMs">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copiar todo</span>
+            </button>
           </div>
         </div>
+      </section>
 
-        <!-- Textarea Sincronizado -->
+      <!-- ============================================ -->
+      <!-- TAB 2: JINA & TEXTO (Notepad limpio)         -->
+      <!-- ============================================ -->
+      <section id="view-jina" class="view-panel">
+        <div class="action-row">
+          <button id="btn-add-current-tab" class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>URL Jina Actual</span>
+          </button>
+          <button id="btn-extract-current-text" class="btn btn-secondary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+            <span>Texto Actual</span>
+          </button>
+        </div>
+
+        <!-- Extracción por dominio (compacta) -->
+        <div class="domain-inline-row">
+          <input type="text" id="domain-search-input" class="search-input no-left-icon" placeholder="Extraer por dominio (ej. wikipedia.org)...">
+          <button id="btn-extract-domain" class="btn btn-secondary btn-sm">Extraer</button>
+        </div>
+
+        <!-- Selector de formato limpio -->
+        <div class="format-row">
+          <label class="control-label" for="jina-format-select">Formato Jina:</label>
+          <select id="jina-format-select" class="format-select">
+            <option value="urls">Solo URLs (https://r.jina.ai/...)</option>
+            <option value="markdown">Markdown Links ([Título](URL))</option>
+            <option value="prompt">Prompt LLM Listo</option>
+          </select>
+        </div>
+
+        <!-- Bloc de URLs Jina (ocultable si el usuario usa texto) -->
         <div class="textarea-wrapper">
           <div class="textarea-header">
             <span id="jina-stats" class="stats-label">0 URLs · 0 palabras</span>
-            <button id="btn-clear-jina" class="btn-text-danger" title="Limpiar bloc de URLs">Vaciar</button>
+            <button id="btn-clear-jina" class="btn-text-danger">Vaciar</button>
           </div>
-          <textarea id="jina-workspace" class="code-textarea" placeholder="Aquí aparecerán las URLs con el proxy https://r.jina.ai/...&#10;&#10;Puedes editar libremente o agregar pestañas usando los botones de arriba."></textarea>
+          <textarea id="jina-workspace" class="code-textarea" spellcheck="false" placeholder="Aquí aparecerán las URLs de Jina (https://r.jina.ai/...) o el texto limpio extraído..."></textarea>
         </div>
 
-        <!-- Botón de Copiado Rápido -->
-        <div class="bottom-action-bar">
-          <button id="btn-copy-jina" class="btn btn-accent btn-full">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Copiar Lote al Portapapeles</span>
+        <!-- Radios ocultos para compatibilidad con popup.js -->
+        <div class="hidden">
+          <input type="radio" name="jina-format" value="urls" checked>
+          <input type="radio" name="jina-format" value="markdown">
+          <input type="radio" name="jina-format" value="prompt">
+          <span id="domain-match-info"></span>
+          <span id="domain-text-stats"></span>
+          <button id="btn-clear-domain-text"></button>
+          <textarea id="domain-text-workspace"></textarea>
+          <button id="btn-copy-domain-text"></button>
+        </div>
+
+        <!-- Barra inferior estilo ContextStack: Descargar .MD | Abrir en LLM | Copiar -->
+        <div class="bottom-action-row">
+          <button id="btn-download-domain-md" class="btn-dock" title="Descargar contenido en formato .md">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>.MD</span>
           </button>
-        </div>
-      </section>
 
-      <!-- ============================================ -->
-      <!-- VÍA 2: STACK DE DOCUMENTOS (CAPTURA PROFUNDA) -->
-      <!-- ============================================ -->
-      <section id="view-stack" class="view-panel">
-        <!-- Barra de Extracción Principal -->
-        <div class="extraction-hero">
-          <button id="btn-extract-deep" class="btn btn-extract-hero">
-            <span class="extract-icon">⚡</span>
-            <div class="extract-text-group">
-              <span class="extract-main-text">Extraer Pestaña Actual</span>
-              <span class="extract-sub-text">Despliega toggles, auto-scroll y convierte a MD</span>
+          <div class="llm-dropdown-wrapper">
+            <button id="btn-open-llm" class="btn-dock" title="Copiar y abrir en un LLM">
+              <span>Abrir en LLM</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+            <div id="llm-menu" class="llm-menu hidden">
+              <button class="llm-menu-item" data-url="https://chatgpt.com/">ChatGPT</button>
+              <button class="llm-menu-item" data-url="https://claude.ai/new">Claude</button>
+              <button class="llm-menu-item" data-url="https://gemini.google.com/app">Gemini</button>
+              <button class="llm-menu-item" data-url="https://chat.deepseek.com/">DeepSeek</button>
             </div>
-            <div id="extract-spinner" class="spinner hidden"></div>
-          </button>
-        </div>
-
-        <!-- Filtro / Buscador en Tiempo Real -->
-        <div class="search-bar-wrapper">
-          <div class="search-input-group">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="stack-search-input" class="search-input" placeholder="Buscar por título, contenido o dominio...">
-            <button id="btn-clear-search" class="search-clear-btn hidden">✕</button>
           </div>
-          <div class="stack-quick-stats">
-            <span id="stack-total-stats">0 docs · 0 tokens est.</span>
-          </div>
-        </div>
 
-        <!-- Lista de Tarjetas del Stack -->
-        <div id="stack-cards-container" class="cards-container">
-          <!-- Tarjetas renderizadas dinámicamente -->
-        </div>
-
-        <!-- Estado Vacío -->
-        <div id="stack-empty-state" class="empty-state">
-          <div class="empty-icon">📥</div>
-          <h3 class="empty-title">Tu Stack está vacío</h3>
-          <p class="empty-desc">Haz clic en <strong>"Extraer Pestaña Actual"</strong> o selecciona texto en cualquier web y haz clic derecho en <em>"Context Stack: Extraer selección"</em>.</p>
-        </div>
-
-        <!-- Barra de Exportación Inferior (Export Dock) -->
-        <div id="export-dock" class="export-dock">
-          <div class="export-buttons-grid">
-            <button id="btn-export-zip" class="btn btn-dock" title="Descargar un archivo .md individual por cada tarjeta en un .ZIP">
-              <span class="dock-icon">📦</span>
-              <span>Descargar .ZIP</span>
-            </button>
-            <button id="btn-export-unified-md" class="btn btn-dock" title="Descargar todas las tarjetas concatenadas en un único archivo .md">
-              <span class="dock-icon">📄</span>
-              <span>.MD Unificado</span>
-            </button>
-            <button id="btn-export-notebooklm" class="btn btn-dock btn-dock-accent" title="Copiar todo al portapapeles con delimitadores para NotebookLM / LLMs">
-              <span class="dock-icon">📋</span>
-              <span>NotebookLM</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================ -->
-      <!-- VÍA 3: TEXTO LIMPIO POR DOMINIO / ACTUAL     -->
-      <!-- ============================================ -->
-      <section id="view-domain" class="view-panel">
-        <div class="domain-search-card">
-          <label class="control-label" for="domain-search-input">Buscar pestañas por dominio:</label>
-          <div class="domain-input-row">
-            <input type="text" id="domain-search-input" class="search-input domain-input" placeholder="ej. linkedin.com, wikipedia.org">
-            <button id="btn-extract-domain" class="btn btn-primary btn-domain-go">
-              <span>🔍 Extraer</span>
-            </button>
-          </div>
-          <div class="domain-actions-row">
-            <button id="btn-extract-current-text" class="btn btn-secondary btn-full btn-sm">
-              <span>⚡ Extraer texto de la pestaña actual</span>
-            </button>
-          </div>
-          <div id="domain-match-info" class="domain-match-info">
-            Expande botones "Ver más" y excluye menús, header y footer.
-          </div>
-        </div>
-
-        <div class="textarea-wrapper">
-          <div class="textarea-header">
-            <span id="domain-text-stats" class="stats-label">0 palabras · 0 tokens</span>
-            <button id="btn-clear-domain-text" class="btn-text-danger" title="Limpiar texto extraído">Vaciar</button>
-          </div>
-          <textarea id="domain-text-workspace" class="code-textarea" placeholder="Aquí aparecerá el contenido limpio en modo texto de las pestañas encontradas o de la pestaña actual..."></textarea>
-        </div>
-
-        <div class="bottom-action-bar bottom-action-row">
-          <button id="btn-copy-domain-text" class="btn btn-accent">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span>Copiar Texto</span>
-          </button>
-          <button id="btn-download-domain-md" class="btn btn-secondary" title="Descargar contenido en formato .md">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Descargar .MD</span>
+          <button id="btn-copy-jina" class="btn-dock btn-dock-accent">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>Copiar</span>
           </button>
         </div>
       </section>
 
     </main>
 
-    <!-- ============================================ -->
-    <!-- MODAL: SELECTOR DE PESTAÑAS ABIERTAS -->
-    <!-- ============================================ -->
+    <!-- MODAL: SELECTOR DE PESTAÑAS -->
     <div id="modal-tab-selector" class="modal-overlay hidden">
       <div class="modal-card">
         <div class="modal-header">
           <div class="modal-title-group">
-            <h3 class="modal-title">📑 Selector de Pestañas</h3>
+            <h3 class="modal-title">Selector de Pestañas</h3>
             <span id="modal-tab-count-label" class="modal-sub-label">0 pestañas abiertas</span>
           </div>
           <button id="btn-close-tab-modal" class="btn-close-modal">✕</button>
@@ -252,34 +213,27 @@
 
         <div class="modal-controls">
           <div class="tab-select-all-row">
-            <label class="checkbox-container">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
               <input type="checkbox" id="chk-select-all-tabs" checked>
-              <span class="checkmark"></span>
-              <span class="checkbox-label">Seleccionar Todas</span>
+              <span>Seleccionar Todas</span>
             </label>
             <span id="selected-tabs-count" class="selected-count-badge">0 seleccionadas</span>
           </div>
-          <input type="text" id="tab-filter-input" class="search-input input-compact" placeholder="Filtrar pestañas...">
+          <input type="text" id="tab-filter-input" class="search-input no-left-icon" placeholder="Filtrar pestañas...">
         </div>
 
-        <div id="tab-list-scroll" class="modal-tab-list">
-          <!-- Items de pestaña generados dinámicamente -->
-        </div>
+        <div id="tab-list-scroll" class="modal-tab-list"></div>
 
         <div class="modal-footer">
-          <button id="btn-cancel-tab-selection" class="btn btn-secondary">Cancelar</button>
-          <button id="btn-confirm-add-tabs" class="btn btn-primary">
-            <span>➕ Agregar Seleccionadas</span>
-          </button>
+          <button id="btn-cancel-tab-selection" class="btn btn-secondary btn-sm">Cancelar</button>
+          <button id="btn-confirm-add-tabs" class="btn btn-primary btn-sm">Agregar Seleccionadas</button>
         </div>
       </div>
     </div>
 
-    <!-- ============================================ -->
-    <!-- MODAL: PREVISUALIZADOR Y EDITOR DE MARKDOWN -->
-    <!-- ============================================ -->
+    <!-- MODAL: VISUALIZADOR / EDITOR DE MARKDOWN -->
     <div id="modal-doc-viewer" class="modal-overlay hidden">
-      <div class="modal-card modal-large">
+      <div class="modal-card">
         <div class="modal-header">
           <div class="modal-title-group">
             <input type="text" id="doc-editor-title" class="doc-title-input" placeholder="Título del documento...">
@@ -290,11 +244,7 @@
 
         <div class="editor-toolbar">
           <span id="doc-editor-stats" class="stats-label">0 palabras · 0 tokens</span>
-          <div class="editor-toolbar-actions">
-            <button id="btn-copy-single-doc" class="btn btn-secondary btn-sm">
-              <span>📋 Copiar MD</span>
-            </button>
-          </div>
+          <button id="btn-copy-single-doc" class="btn btn-secondary btn-sm">Copiar MD</button>
         </div>
 
         <div class="doc-editor-body">
@@ -302,19 +252,17 @@
         </div>
 
         <div class="modal-footer">
-          <button id="btn-cancel-doc-edit" class="btn btn-secondary">Cerrar</button>
-          <button id="btn-save-doc-edit" class="btn btn-accent">Guardar Cambios</button>
+          <button id="btn-cancel-doc-edit" class="btn btn-secondary btn-sm">Cerrar</button>
+          <button id="btn-save-doc-edit" class="btn btn-accent btn-sm">Guardar Cambios</button>
         </div>
       </div>
     </div>
 
-    <!-- ============================================ -->
-    <!-- MODAL: CONFIGURACIÓN -->
-    <!-- ============================================ -->
+    <!-- MODAL: AJUSTES -->
     <div id="modal-settings" class="modal-overlay hidden">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 class="modal-title">⚙️ Configuración y Opciones</h3>
+          <h3 class="modal-title">Ajustes y Opciones</h3>
           <button id="btn-close-settings-modal" class="btn-close-modal">✕</button>
         </div>
 
@@ -322,7 +270,7 @@
           <div class="setting-item">
             <div class="setting-info">
               <label class="setting-title" for="setting-frontmatter">YAML Frontmatter</label>
-              <span class="setting-desc">Incluye cabecera YAML estructurada (título, fuente, fecha, tokens) arriba de cada documento.</span>
+              <span class="setting-desc">Incluye título, fuente, fecha y tokens arriba de cada documento.</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="setting-frontmatter" checked>
@@ -333,7 +281,7 @@
           <div class="setting-item">
             <div class="setting-info">
               <label class="setting-title" for="setting-strip-links">Limpiar Enlaces Internos</label>
-              <span class="setting-desc">Convierte enlaces `[texto](url)` a texto plano para ahorrar tokens al consultar LLMs.</span>
+              <span class="setting-desc">Convierte enlaces a texto plano para ahorrar tokens en LLMs.</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="setting-strip-links">
@@ -344,7 +292,7 @@
           <div class="setting-item">
             <div class="setting-info">
               <label class="setting-title" for="setting-preserve-images">Preservar Imágenes en MD</label>
-              <span class="setting-desc">Conserva etiquetas de imágenes `![alt](url)` durante la conversión.</span>
+              <span class="setting-desc">Conserva etiquetas ![alt](url) durante la conversión.</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="setting-preserve-images" checked>
@@ -354,10 +302,17 @@
 
           <div class="setting-item danger-zone">
             <div class="setting-info">
-              <label class="setting-title danger-text">Vaciar Stack de Documentos</label>
-              <span class="setting-desc">Elimina todas las tarjetas acumuladas permanentemente.</span>
+              <label class="setting-title danger-text">Vaciar Stack</label>
+              <span class="setting-desc">Elimina todas las tarjetas acumuladas.</span>
             </div>
-            <button id="btn-purge-stack" class="btn btn-danger btn-sm">Vaciar Stack</button>
+            <button id="btn-purge-stack" class="btn btn-danger btn-sm">Vaciar</button>
+          </div>
+
+          <div class="settings-support">
+            <p class="support-text">¿Te sirve esta extensión?</p>
+            <a href="https://cafecito.app/rgabrieldiaz" target="_blank" rel="noopener">
+              <img srcset="https://cdn.cafecito.app/imgs/buttons/button_1.png 1x, https://cdn.cafecito.app/imgs/buttons/button_1_2x.png 2x" src="https://cdn.cafecito.app/imgs/buttons/button_1.png" alt="Invitame un café en cafecito.app" height="28">
+            </a>
           </div>
         </div>
 
@@ -367,15 +322,13 @@
       </div>
     </div>
 
-    <!-- TOAST DE NOTIFICACIÓN FLOTANTE -->
+    <!-- TOAST -->
     <div id="toast-notification" class="toast-notification hidden">
-      <span id="toast-icon">✅</span>
+      <span id="toast-icon">✓</span>
       <span id="toast-message">Mensaje</span>
     </div>
-
   </div>
 
-  <!-- SCRIPTS -->
   <script src="zip-util.js"></script>
   <script src="popup.js"></script>
 </body>
